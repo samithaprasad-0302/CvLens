@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Lens</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-size: 400% 400%;
+      
+    }
+
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.3s ease;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 2px;
+      background-color: #14b8a6;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover {
+      color: #14b8a6;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    .upload-container {
+      max-width: 500px;
+      min-height: 300px;
+      margin: 0.5rem auto; 
+      padding: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.473);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .card-animate {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease;
+  }
+  .card-animate.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+
+    button {
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+.toast-container {
+  position: fixed;
+  top: 80px;  
+  right: 20px;
+  z-index: 9999;
+    }
+.toast {
+  background: #fff;
+  color: #333;
+  padding: 12px 18px;
+  margin-bottom: 50px;
+  border-radius: 8px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  animation: slideIn 0.5s ease, fadeOut 0.5s ease 3s forwards;
+}
+
+.toast.success { border-left: 6px solid #28a745; } 
+.toast.error { border-left: 6px solid #dc3545; }    
+.toast.info { border-left: 6px solid #007bff; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; transform: translateX(100%); }
+}
+  </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+<nav class="fixed top-0 left-0 w-full bg-white backdrop-blur-md shadow-md z-50">
+  <div class="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
+
+    <!-- Logo -->
+    <div class="flex items-center space-x-2">
+      <img src="/static/logo1.png" alt="Logo" class="h-11 w-auto cursor-pointer" id="site-logo">
+    </div>
+
+    <!-- Nav Links -->
+    <ul class="flex space-x-8 text-gray-700 font-medium items-center">
+      <li><a href="/" class="nav-link">Home</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+
+
+      {% if user %}
+      <!--Profile Dropdown -->
+      <li class="relative">
+  <button id="profile-btn" class="focus:outline-none">
+    <lottie-player 
+      src="/static/Profile Avatar of Young Boy.json"
+      background="transparent"
+      speed="1"
+      style="width: 80px; height: 50px; cursor: pointer;" 
+      loop autoplay>
+    </lottie-player>
+  </button>
+
+  <div id="profile-menu" class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg hidden">
+    <a href="/profile" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">👤 Manage Profile</a>
+    <a href="/logout" class="block px-4 py-2 text-red-600 hover:bg-gray-100">🚪 Logout</a>
+  </div>
+</li>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("profile-btn");
+  const menu = document.getElementById("profile-menu");
+
+  btn.addEventListener("click", () => {
+    menu.classList.toggle("hidden");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+      menu.classList.add("hidden");
+    }
+  });
+});
+</script>
+
+
+      {% else %}
+      <li>
+        <a href="/auth" class="bg-teal-500 text-white px-5 py-2 rounded-lg font-semibold hover:bg-teal-600 transition">
+          Get Started
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+     {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="toast-container">
+      {% for category, message in messages %}
+        <div class="toast {{ category }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+  <!-- Upload Card -->
+   <section class="bg-gradient-to-b from-sky-300 to-white relative pt-24">
+  <div class="upload-container">
+    <div class="upload-section" id="uploadSection" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+      
+      <!-- Lottie Animation -->
+      <lottie-player 
+        src="/static/searching for profile.json"
+        background="transparent"
+        speed="1"
+        style="width: 150px; height: 150px; margin:auto;"
+        loop autoplay>
+      </lottie-player>
+
+      <h1 class="text-2xl font-bold text-gray-800 mb-3">Optimize Your CV Today!</h1>
+      <p class="text-gray-600 mb-4">Let CV Lens analyze your resume with advanced AI.</p>
+      
+      <div class="mb-4">
+        <p class="text-gray-500 mb-1">Drag your resume here or select a file.</p>
+        <p class="text-xs text-gray-400">PDF only. Max 50MB file size.</p>
+      </div>
+
+      <form action="/analyze" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <textarea name="resume_text" rows="6" cols="30" class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 mb-3" placeholder="Paste your resume text here..."></textarea>
+        
+        <div class="flex items-center justify-center w-full">
+          <label for="resume_file" class="flex flex-col w-full h-20 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+            <div id="file-upload-area" class="flex flex-col items-center justify-center pt-3 pb-3">
+              <svg class="w-5 h-5 mb-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              <p id="file-upload-text" class="mb-1 text-xs text-gray-500"><span class="font-semibold">Click to upload</span> or drag and drop</p>
+              <p class="text-xs text-gray-500">PDF files only</p>
+            </div>
+            <input id="resume_file" name="resume_file" type="file" accept=".pdf" class="hidden" onchange="updateFileName()">
+          </label>
+        </div>
+        
+        <p id="selected-file" class="text-sm text-gray-600 mt-1"></p>
+        <button type="submit" class="w-full bg-teal-500 text-white p-1.5 rounded-md hover:bg-teal-600 transition duration-200 mt-2">Analyze</button>
+      </form>
+    </div>
+  </div>
+  </section>
+  <!-- Uploading Animation (Initially Hidden) -->
+<div id="uploadingAnimation" class="hidden fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+  <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center">
+    <lottie-player 
+      src="/static/Loading.json"
+      background="transparent"
+      speed="1"
+      style="width: 150px; height: 150px;" 
+      loop autoplay>
+    </lottie-player>
+    <p class="mt-4 text-gray-700 font-medium">Analyzing your CV...</p>
+  </div>
+</div>
+<script>
+  
+  const uploadingAnimation = document.getElementById('uploadingAnimation');
+
+  uploadForm.addEventListener('submit', function (event) {
+    event.preventDefault(); // stop immediate submit
+    
+    // Show animation overlay
+    uploadingAnimation.classList.remove('hidden');
+
+    // Simulate upload delay (replace with backend call later)
+    setTimeout(() => {
+      uploadForm.submit(); // allow form to continue
+    }, 1000);
+  });
+</script>
+  <script>
+    const uploadSection = document.getElementById('uploadSection');
+    const uploadForm = document.getElementById('uploadForm');
+    const resumeFile = document.getElementById('resume_file');
+    const selectedFile = document.getElementById('selected-file');
+    const fileUploadText = document.getElementById('file-upload-text');
+    const fileUploadArea = document.getElementById('file-upload-area');
+
+    function handleDragOver(event) {
+      event.preventDefault();
+      uploadSection.classList.add('dragover');
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      uploadSection.classList.remove('dragover');
+      const file = event.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf' && file.size <= 5 * 1024 * 1024) {
+        resumeFile.files = event.dataTransfer.files;
+        updateFileName();
+        uploadForm.submit();
+      } else {
+        selectedFile.textContent = 'Invalid file! Please upload a PDF (max 5MB).';
+      }
+    }
+
+    function updateFileName() {
+      if (resumeFile.files.length > 0) {
+        selectedFile.textContent = `Selected file: ${resumeFile.files[0].name}`;
+        fileUploadText.textContent = 'File selected!';
+        fileUploadArea.classList.add('border-teal-500', 'bg-teal-50');
+      } else {
+        selectedFile.textContent = '';
+        fileUploadText.textContent = '<span class="font-semibold">Click to upload</span> or drag and drop';
+        fileUploadArea.classList.remove('border-teal-500', 'bg-teal-50');
+      }
+    }
+  </script>
+<!-- Features Section -->
+<section class="py-16 bg-gradient-to-b from-white to-gray-900">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+
+    <!-- Left Side: Illustration / Lottie -->
+    <div class="flex justify-center">
+      <lottie-player 
+        src="/static/Web Development.json"  
+        background="transparent"  
+        speed="1"  
+        style="width: 300px; height: 300px;"  
+        loop autoplay>
+      </lottie-player>
+    </div>
+
+    <!-- Right Side: Content -->
+   <div class="bg-white/80 backdrop-blur-md p-8 rounded-xl shadow-lg max-w-2xl">
+  <h2 class="text-3xl font-bold text-gray-900 mb-6">
+    What CV Lens Can Do For You
+  </h2>
+  <ul class="space-y-6 text-gray-700 text-xl">
+    <li class="flex items-start fade-in">
+      <span class="number text-teal-500 font-bold mr-3 text-2xl" data-target="1">0</span> 
+      Get an AI-powered resume score to measure strength.
+    </li>
+    <li class="flex items-start fade-in">
+      <span class="number text-teal-500 font-bold mr-3 text-2xl" data-target="2">0</span> 
+      Receive clear feedback on skills, projects, and structure.
+    </li>
+    <li class="flex items-start fade-in">
+      <span class="number text-teal-500 font-bold mr-3 text-2xl" data-target="3">0</span> 
+      Discover your most suitable job role instantly.
+    </li>
+    <li class="flex items-start fade-in">
+      <span class="number text-teal-500 font-bold mr-3 text-2xl" data-target="4">0</span> 
+      Check for missing sections.
+    </li>
+  </ul>
+  <a href="/analyze" class="mt-6 inline-block bg-teal-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-teal-600 transition">
+    Try CV Lens for Free →
+  </a>
+</div>
+
+  </div>
+  
+</section>
+
+
+
+<!-- Animated Number Script -->
+<script>
+  const counters = document.querySelectorAll('.number');
+  const fadeItems = document.querySelectorAll('.fade-in');
+  const options = { threshold: 0.1 };
+
+  const animateCounter = (entry) => {
+    if (entry.isIntersecting) {
+      const counter = entry.target.querySelector('.number');
+      const target = +counter.getAttribute('data-target');
+      let count = 0;
+
+      const update = () => {
+        if (count < target) {
+          count++;
+          counter.textContent = count;
+          requestAnimationFrame(update);
+        }
+      };
+      update();
+
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(animateCounter);
+  }, options);
+
+  fadeItems.forEach(item => observer.observe(item));
+</script>
+
+</section>
+<!-- Resume Optimization Checklist Section -->
+ <section class="py-16 bg-gradient-to-b from-gray-900 to-gray-950" id="checklist">
+  <div class="max-w-7xl mx-auto px-6">
+    
+    <!-- Title + Intro -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-white">Resume Optimization Checklist</h2>
+      <p class="text-white mt-3 max-w-2xl mx-auto">
+        CV Lens checks your resume across multiple categories to ensure it’s professional, 
+        ATS-friendly, and ready to impress recruiters.
+      </p>
+    </div>
+
+    <!-- Checklist Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      
+      <!-- Card 1 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">📄</span>
+          <h3 class="text-xl font-semibold text-gray-800">Format</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ File format & size check</li>
+          <li>✔ Resume length validation</li>
+          <li>✔ Bullet point clarity</li>
+        </ul>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">📑</span>
+          <h3 class="text-xl font-semibold text-gray-800">Resume Sections</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ Contact details included</li>
+          <li>✔ Essential sections present</li>
+          <li>✔ Section order optimized</li>
+        </ul>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">📝</span>
+          <h3 class="text-xl font-semibold text-gray-800">Content</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ ATS parse rate checked</li>
+          <li>✔ Spelling & grammar review</li>
+          <li>✔ Impact-driven phrasing</li>
+        </ul>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">💡</span>
+          <h3 class="text-xl font-semibold text-gray-800">Skills</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ Hard skills detected</li>
+          <li>✔ Soft skills balance</li>
+          <li>✔ Missing skills suggested</li>
+        </ul>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">🎨</span>
+          <h3 class="text-xl font-semibold text-gray-800">Style</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ Clean & modern design</li>
+          <li>✔ Active voice usage</li>
+          <li>✔ No buzzwords or clichés</li>
+        </ul>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="bg-white/95 p-6 rounded-xl shadow-lg transition duration-300 ease-out transform hover:-translate-y-2 hover:scale-105 hover:shadow-2xl card-animate">
+        <div class="flex items-center mb-4">
+          <span class="text-teal-500 text-2xl mr-2">⚡</span>
+          <h3 class="text-xl font-semibold text-gray-800">ATS Readiness</h3>
+        </div>
+        <ul class="text-gray-600 space-y-2">
+          <li>✔ ATS-friendly formatting</li>
+          <li>✔ Keyword optimization</li>
+          <li>✔ Recruiter readability</li>
+        </ul>
+      </div>
+           
+
+    </div>
+    
+  </div>
+  
+</section>
+ <script>
+  const cards = document.querySelectorAll('.card-animate');
+
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 200);
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(card => cardObserver.observe(card));
+</script>
+<!-- FAQ Section -->
+<section class="py-16 bg-white" id="faq">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-start">
+
+    <!-- Left Side: FAQ Content -->
+    <div>
+      <h2 class="text-3xl font-bold text-gray-800 mb-10">
+        Frequently Asked Questions
+      </h2>
+
+      <div class="space-y-4">
+
+        <!-- Question 1 -->
+        <div class="border-b pb-4">
+          <button class="faq-question flex justify-between items-center w-full text-left text-lg font-semibold text-gray-800 hover:text-teal-600 focus:outline-none">
+            <span>🔍 What is CV Lens?</span>
+            <span class="faq-icon text-xl">+</span>
+          </button>
+          <div class="faq-answer mt-2 hidden text-gray-600">
+            CV Lens is an AI-powered resume analyzer that scores your resume, checks missing sections,
+            and recommends the most suitable job roles.
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="border-b pb-4">
+          <button class="faq-question flex justify-between items-center w-full text-left text-lg font-semibold text-gray-800 hover:text-teal-600 focus:outline-none">
+            <span>📊 How does scoring work?</span>
+            <span class="faq-icon text-xl">+</span>
+          </button>
+          <div class="faq-answer mt-2 hidden text-gray-600">
+            Scoring is based on skills, experience, and education using ML + quality metrics like structure,
+            readability, and ATS compatibility.
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="border-b pb-4">
+          <button class="faq-question flex justify-between items-center w-full text-left text-lg font-semibold text-gray-800 hover:text-teal-600 focus:outline-none">
+            <span>💼 Can CV Lens suggest job roles?</span>
+            <span class="faq-icon text-xl">+</span>
+          </button>
+          <div class="faq-answer mt-2 hidden text-gray-600">
+            Yes! CV Lens maps your skills and projects to recommend the most suitable job roles instantly.
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="border-b pb-4">
+          <button class="faq-question flex justify-between items-center w-full text-left text-lg font-semibold text-gray-800 hover:text-teal-600 focus:outline-none">
+            <span>⚡ Is it ATS friendly?</span>
+            <span class="faq-icon text-xl">+</span>
+          </button>
+          <div class="faq-answer mt-2 hidden text-gray-600">
+            Absolutely! CV Lens checks formatting, keywords, and structure so your resume passes ATS filters.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Side: Lottie Animation -->
+    <div class="flex justify-center">
+      <lottie-player 
+        src="/static/Copy aTFgMqI0mo.json"  
+        background="transparent"  
+        speed="1"  
+        style="width: 400px; height: 400px;"  
+        loop autoplay>
+      </lottie-player>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ Script -->
+<script>
+  const faqQuestions = document.querySelectorAll('.faq-question');
+  
+  faqQuestions.forEach(question => {
+    question.addEventListener('click', () => {
+      const answer = question.nextElementSibling;
+      const icon = question.querySelector('.faq-icon');
+
+      answer.classList.toggle('hidden');
+      icon.textContent = icon.textContent === '+' ? '−' : '+';
+    });
+  });
+  // Auto-hide messages after 3 seconds
+  setTimeout(() => {
+    document.querySelectorAll(".alert").forEach(msg => msg.remove());
+  }, 3000);
+</script>
+<script>
+  let clickCount = 0;
+  const logo = document.getElementById("site-logo");
+
+  logo.addEventListener("click", () => {
+    clickCount++;
+    if (clickCount === 3) {
+      window.location.href = "/admin-login";  // Redirect to admin login
+    }
+    setTimeout(() => { clickCount = 0; }, 1000); // Reset after 1s
+  });
+</script>
+
+
+
+</body>
+</html>
